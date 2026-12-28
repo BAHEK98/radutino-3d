@@ -534,11 +534,16 @@ let showLabels = true;
 const tmp = new THREE.Vector3();
 function render() {
   renderer.render(scene, camera);
+  const ui = ['.panel', '.north', '.info'].map(q => document.querySelector(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
   for (const l of labels) {
     tmp.copy(V(l.xy[0], l.xy[1], l.h*(l.h > 8 ? Math.max(age, .4) : 1))).project(camera);
     const vis = showLabels && tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
     l.el.style.display = vis ? '' : 'none';
-    if (vis) { l.el.style.left = (tmp.x+1)/2*innerWidth+'px'; l.el.style.top = (1-tmp.y)/2*innerHeight+'px'; }
+    if (vis) {
+      l.el.style.left = (tmp.x+1)/2*innerWidth+'px'; l.el.style.top = (1-tmp.y)/2*innerHeight+'px';
+      const r = l.el.getBoundingClientRect();
+      if (ui.some(u => r.left < u.right && r.right > u.left && r.top < u.bottom && r.bottom > u.top)) l.el.style.display = 'none';
+    }
   }
   const d = camera.getWorldDirection(tmp);
   document.getElementById('needle').style.transform = `rotate(${-Math.atan2(d.x, -d.z)}rad)`;
